@@ -7,7 +7,7 @@
 Multi-engine inference console: a live metrics cockpit plus an OpenAI-compatible
 chat window, in one process.
 
-**Adapter-driven**: SGLang, vLLM, and any custom engine via declarative mapping
+**Adapter-driven**: SGLang, vLLM, llama.cpp, and custom engines via declarative mapping
 (Prometheus metric names or JSON paths). The UI renders a canonical, engine-agnostic
 model — adding a new engine means one small adapter file, not a UI rewrite.
 
@@ -71,8 +71,8 @@ Requirements: any inference engine exposing Prometheus metrics at `/metrics`
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 Zero-config: monitors `http://127.0.0.1:8080` with the engine auto-detected
-(SGLang `/server_info`, vLLM `/version`); chat defaults to that same engine's
-`/v1`. Multiple targets, chat providers, custom adapters and the bind address
+(SGLang `/server_info`, vLLM `/version`, llama.cpp `/props`); chat defaults to that
+same engine's `/v1`. Multiple targets, chat providers, custom adapters and the bind address
 come from `cockpit.config.yaml` (copy `cockpit.config.example.yaml`).
 
 ## The monitor
@@ -176,7 +176,7 @@ accounting exists.
 
 ```
 src/core/      canonical model, prometheus parser, quantile/rate derivation, ring buffer
-src/adapters/  sglang, vllm, custom (declarative), registry + auto-detect
+src/adapters/  sglang, vllm, llamacpp, custom (declarative), registry + auto-detect
 src/chat/      OpenAI-compatible connector
 web/           React 19 + ECharts frontend (bundled by scripts/build.ts)
 test/          unit tests + engine fixtures
@@ -224,7 +224,7 @@ anything stricter.
 llm-cockpit 是一个多引擎推理控制台:一个进程里同时提供**实时指标监控**和
 **OpenAI 兼容对话**两个界面。
 
-- **适配器驱动**:内置 SGLang / vLLM 适配器,任意自研引擎通过声明式 YAML
+- **适配器驱动**:内置 SGLang / vLLM / llama.cpp 适配器,任意自研引擎通过声明式 YAML
   映射(Prometheus 指标名或 JSON 路径)接入,无需写代码。
 - **规范模型**:所有引擎的指标被归一化为同一套结构(请求数、吞吐、KV 缓存、
   延迟直方图 p50/p90/p99、故障计数、extras),UI 只渲染引擎真实上报的字段
